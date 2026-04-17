@@ -1,0 +1,37 @@
+document.getElementById('addNewBtn').addEventListener('click', showAddForm);
+            document.getElementById('cancelEntryBtn').addEventListener('click', () => addEditSection.style.display = 'none');
+            document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+            document.getElementById('generatePwBtn').addEventListener('click', generatePassword);
+            document.getElementById('entryPassword').addEventListener('input', (e) => updateStrengthMeter(e.target.value));
+
+            // Export
+            document.getElementById('exportBtn').addEventListener('click', () => {
+                const data = localStorage.getItem('ciphervault_data');
+                const salt = localStorage.getItem('ciphervault_salt');
+                const blob = new Blob([JSON.stringify({salt, data})], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = 'ciphervault_backup.json'; a.click();
+            });
+
+            // Import
+            document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+            document.getElementById('importFile').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const text = await file.text();
+                const imported = JSON.parse(text);
+                localStorage.setItem('ciphervault_salt', imported.salt);
+                localStorage.setItem('ciphervault_data', imported.data);
+                alert('Backup imported. Please unlock with your master password.');
+                location.reload();
+            });
+
+            // Check if vault exists
+            if (localStorage.getItem('ciphervault_data')) {
+                // Already initialized
+            }
+        })();
+    </script>
+</body>
+</html>
